@@ -47,6 +47,7 @@ git commit -m "Build Pulse Ledger expense tracker"
 
 - Create a new GitHub repository, add it as `origin`, then push `main`.
 - If the GitHub CLI is authenticated, you can also use `gh repo create` and `git push -u origin main`.
+- Full publish/deploy notes are in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ## Enable Auth + Cloud Sync
 
