@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="appleBg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f9d6c" />
+      <stop offset="100%" stop-color="#0b8058" />
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="#08111f" />
+  <rect x="34" y="44" width="112" height="92" rx="22" fill="url(#appleBg)" />
+  <path
+    d="M118 74H92c-18 0-32 14-32 32s14 32 32 32h26"
+    fill="none"
+    stroke="#fff"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="10"
+  />
+  <circle cx="106" cy="106" r="7" fill="#f58a24" />
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 476 128" role="img" aria-labelledby="title desc">
+  <title id="title">Pulse Ledger logo</title>
+  <desc id="desc">A green wallet inspired icon with Pulse Ledger wordmark.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f9d6c" />
+      <stop offset="100%" stop-color="#0b8058" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7ad36" />
+      <stop offset="100%" stop-color="#f58a24" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="34" fill="#08111f" />
+  <path
+    d="M35 38h41c12 0 22 10 22 22v7H69c-8 0-14.5 6.5-14.5 14.5S61 96 69 96h29"
+    fill="none"
+    stroke="url(#bg)"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="15"
+  />
+  <path
+    d="M41 44h33c8.5 0 15.5 7 15.5 15.5V67"
+    fill="none"
+    stroke="#d8fbef"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="7"
+  />
+  <circle cx="77" cy="82" r="8" fill="url(#accent)" />
+  <text
+    x="150"
+    y="62"
+    fill="#08111f"
+    font-family="Aptos, Segoe UI, Trebuchet MS, sans-serif"
+    font-size="36"
+    font-weight="700"
+    letter-spacing="-0.04em"
+  >
+    Pulse Ledger
+  </text>
+  <text
+    x="152"
+    y="89"
+    fill="#64748b"
+    font-family="Aptos, Segoe UI, Trebuchet MS, sans-serif"
+    font-size="14"
+    font-weight="600"
+    letter-spacing="0.28em"
+  >
+    SMART EXPENSE TRACKING
+  </text>
+</svg>
