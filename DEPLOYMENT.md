@@ -1,62 +1,36 @@
 # Deployment And GitHub Publish
 
-This project is ready for deployment, but the current local machine needs fresh account auth for both GitHub and Vercel.
+## Current Status
 
-## Current Local State
+- GitHub repo: [https://github.com/Tamanash-009/pulse-ledger](https://github.com/Tamanash-009/pulse-ledger)
+- Production app: [https://pulse-ledger.vercel.app](https://pulse-ledger.vercel.app)
+- Local branch: `main`
+- Production build verified with `npm run build`
+- Vercel project: `pulse-ledger`
 
-- Local Git repo initialized
-- Branch: `main`
-- Initial commit created:
-  - `c849244` `Build Pulse Ledger expense tracker`
-- Vite production build verified with `npm run build`
-- Vercel config added in [`vercel.json`](./vercel.json)
+## Publish Commands Used
 
-## GitHub Upload
-
-The GitHub CLI is installed, but `gh auth status` reported an invalid token for `github.com`.
-
-Run:
-
-```bash
-gh auth login -h github.com
-```
-
-Then from this repo:
+GitHub:
 
 ```bash
 gh repo create pulse-ledger --public --source . --remote origin --push
 ```
 
-If you prefer using Git manually after creating the repo in the browser:
+Vercel:
 
 ```bash
-git remote add origin https://github.com/<your-username>/pulse-ledger.git
-git push -u origin main
+vercel project add pulse-ledger
+vercel link --yes --project pulse-ledger
+vercel deploy --prod --yes
 ```
 
-## Vercel Deployment
+## Current Production Behavior
 
-The Vercel CLI is installed, but `vercel whoami` reported an invalid token.
+- The deployed app is live and responding with HTTP 200.
+- Without Supabase environment variables, production runs in browser-only local-first mode.
+- Auth, realtime sync, and cloud persistence can be enabled later without changing the UI.
 
-Run:
-
-```bash
-vercel login
-```
-
-Then deploy from this repo:
-
-```bash
-vercel
-```
-
-For a production deployment:
-
-```bash
-vercel --prod
-```
-
-## Required Environment Variables
+## Required Environment Variables For Cloud Sync
 
 Add these in Vercel project settings if you want hosted Supabase auth and sync:
 
@@ -69,5 +43,14 @@ Before enabling cloud auth in production:
 
 1. Create a Supabase project.
 2. Run [`supabase/schema.sql`](./supabase/schema.sql).
-3. Add your production domain and local dev URL to Supabase Auth redirect URLs.
+3. Add `http://localhost:5173` and `https://pulse-ledger.vercel.app` to Supabase Auth redirect URLs.
 4. Copy `.env.example` to `.env` locally for development.
+
+## Future Updates
+
+When you change the app later:
+
+```bash
+git push origin main
+vercel deploy --prod --yes
+```

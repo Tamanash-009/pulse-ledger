@@ -4,6 +4,10 @@
 
 Modern expense tracker built with React, Vite, Tailwind CSS, LocalStorage, Supabase Auth/Realtime, and PWA support.
 
+Live demo: [pulse-ledger.vercel.app](https://pulse-ledger.vercel.app)
+
+GitHub: [Tamanash-009/pulse-ledger](https://github.com/Tamanash-009/pulse-ledger)
+
 ## Features
 
 - Income and expense CRUD
@@ -27,26 +31,27 @@ npm run dev
 
 ## Deployment
 
+### Live Production
+
+- App: [https://pulse-ledger.vercel.app](https://pulse-ledger.vercel.app)
+- Repo: [https://github.com/Tamanash-009/pulse-ledger](https://github.com/Tamanash-009/pulse-ledger)
+
 ### Vercel
 
 ```bash
-vercel
+vercel --prod
 ```
 
 - The repo includes [`vercel.json`](./vercel.json) so the app behaves correctly as a Vite SPA/PWA.
-- Add the same `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` values in your Vercel project settings if you want cloud auth and sync in production.
+- The current production deploy works in local-first mode with no secrets configured.
+- Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in Vercel if you want hosted auth and cloud sync in production.
 
 ### GitHub
 
 ```bash
-git init
-git branch -M main
-git add .
-git commit -m "Build Pulse Ledger expense tracker"
+gh repo create pulse-ledger --public --source . --remote origin --push
 ```
 
-- Create a new GitHub repository, add it as `origin`, then push `main`.
-- If the GitHub CLI is authenticated, you can also use `gh repo create` and `git push -u origin main`.
 - Full publish/deploy notes are in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ## Enable Auth + Cloud Sync
@@ -55,7 +60,7 @@ git commit -m "Build Pulse Ledger expense tracker"
 2. Add your Supabase URL and publishable key.
 3. In Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
 4. In Supabase Auth settings, keep Email + Password enabled.
-5. Make sure your local dev URL is added to the Auth redirect URLs list.
+5. Add `http://localhost:5173` and `https://pulse-ledger.vercel.app` to the Auth redirect URLs list.
 
 If the environment variables are missing, the app still runs in browser-only local mode.
 
