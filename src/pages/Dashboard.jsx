@@ -154,9 +154,13 @@ function Dashboard({ user, authEnabled, onSignOut }) {
           </section>
         ) : null}
 
-        {syncMeta.error ? (
-          <section className="rounded-[26px] border border-expense/20 bg-expense/10 px-5 py-4 text-sm text-expense">
-            {syncMeta.error}
+        {syncMeta.error || syncMeta.pendingCount > 0 ? (
+          <section role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-950 px-6 py-5 text-white shadow-lg">
+            <div>
+              <p className="font-semibold text-emerald-200">{syncMeta.pendingCount ? syncMeta.pendingCount + " pending changes" : "Sync interrupted"}</p>
+              <p className="mt-1 text-sm text-slate-200">{!syncMeta.online ? "Offline · Keep this device available. Sync resumes on reconnect." : syncMeta.error ? "Check your connection and retry." : "Updating your ledger…"}</p>
+            </div>
+            {syncMeta.online && syncMeta.status !== "syncing" && <button type="button" onClick={syncMeta.retry} className="rounded-full bg-emerald-200 px-5 py-3 font-semibold text-slate-950">Retry sync</button>}
           </section>
         ) : null}
 

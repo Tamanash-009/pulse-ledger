@@ -1,3 +1,4 @@
+import { getQueueForUser, mergeQueuedOperations, replay } from "./syncQueue";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocalStorage } from "./useLocalStorage";
 import { subscribeToUserData, applyCloudOperation, fetchCloudSnapshot } from "../utils/supabaseData";
@@ -15,61 +16,6 @@ import {
 const GUEST_STORE_KEY = "pulse-ledger-guest-store-v2";
 const CLOUD_CACHE_KEY = "pulse-ledger-cloud-cache-v2";
 const SYNC_QUEUE_KEY = "pulse-ledger-sync-queue-v2";
-
-function getQueueForUser(queue, userId) {
-  return queue.filter((operation) => operation.userId === userId);
-}
-
-function mergeQueuedOperations(queue, operations) {
-  let nextQueue = [...queue];
-
-  operations.forEach((operation) => {
-    if (operation.table === "user_settings") {
-      nextQueue = nextQueue.filter(
-        (item) => !(item.userId === operation.userId && item.table === "user_settings"),
-      );
-    }
-
-    if (operation.table === "transactions" && operation.payload?.id) {
-      nextQueue = nextQueue.filter(
-        (item) =>
-          !(
-            item.userId === operation.userId &&
-            item.table === "transactions" &&
-            ((item.payload?.id && item.payload.id === operation.payload.id) ||
-              item.recordId === operation.payload.id)
-          ),
-      );
-    }
-
-    if (operation.table === "recurring_rules" && operation.payload?.id) {
-      nextQueue = nextQueue.filter(
-        (item) =>
-          !(
-            item.userId === operation.userId &&
-            item.table === "recurring_rules" &&
-            ((item.payload?.id && item.payload.id === operation.payload.id) ||
-              item.recordId === operation.payload.id)
-          ),
-      );
-    }
-
-    if (operation.action === "delete" && operation.recordId) {
-      nextQueue = nextQueue.filter(
-        (item) =>
-          !(
-            item.userId === operation.userId &&
-            item.table === operation.table &&
-            item.payload?.id === operation.recordId
-          ),
-      );
-    }
-
-    nextQueue.push(operation);
-  });
-
-  return nextQueue;
-}
 
 export function useTrackerData({ user, cloudEnabled, online }) {
   const [guestStore, setGuestStore] = useLocalStorage(GUEST_STORE_KEY, createEmptyTrackerStore());
@@ -150,6 +96,7 @@ export function useTrackerData({ user, cloudEnabled, online }) {
     }
 
     const snapshot = await fetchCloudSnapshot(userId);
+    if (getQueueForUser(queueRef.current, userId).length) return;
     updateStore(snapshot);
     setSyncError("");
     setSyncStatus("synced");
@@ -169,24 +116,18 @@ export function useTrackerData({ user, cloudEnabled, online }) {
     setSyncStatus("syncing");
     setSyncError("");
 
-    let failed = false;
-
-    for (const operation of userQueue) {
-      try {
-        await applyCloudOperation(operation);
-        setSyncQueue((currentQueue) => currentQueue.filter((item) => item.id !== operation.id));
-      } catch (error) {
-        failed = true;
-        setSyncError(error.message || "Cloud sync failed.");
-        setSyncStatus(online ? "error" : "offline-pending");
-        break;
-      }
-    }
-
-    syncingRef.current = false;
-
-    if (!failed) {
-      await refreshFromCloud();
+    try {
+      await replay(userQueue, userId, applyCloudOperation, (done) => {
+        const remove = (items) => items.filter(item => item.userId !== userId || item.id !== done.id);
+        queueRef.current = remove(queueRef.current);
+        setSyncQueue(remove);
+      });
+      if (!getQueueForUser(queueRef.current, userId).length) await refreshFromCloud();
+    } catch {
+      setSyncError("Could not sync. Keep this tab open and retry when you’re online.");
+      setSyncStatus("error");
+    } finally {
+      syncingRef.current = false;
     }
   }, [cloudEnabled, online, refreshFromCloud, setSyncQueue, userId]);
 
@@ -478,6 +419,7 @@ export function useTrackerData({ user, cloudEnabled, online }) {
       status: syncStatus,
       error: syncError,
       pendingCount,
+      retry: () => pendingCount ? flushQueue() : refreshFromCloud().catch(() => setSyncStatus("error")),
       online,
       cloudEnabled,
       lastSyncedAt: store.lastSyncedAt,
